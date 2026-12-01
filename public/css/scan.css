@@ -1085,3 +1085,51 @@
 .scan-flash-button.btn-warning {
     color: #212529;
 }
+
+/* ========================================
+   TOMBOL FLASH DI AREA KAMERA
+======================================== */
+
+.scan-camera-wrapper {
+    position: relative;
+}
+
+.scan-flash-button {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 10;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 600;
+
+    color: #fff;
+    background: rgba(40, 40, 40, 0.75);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 8px;
+
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.scan-flash-button i {
+    font-size: 14px;
+}
+
+.scan-flash-button:hover:not(:disabled) {
+    background: rgba(20, 20, 20, 0.9);
+}
+
+.scan-flash-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}

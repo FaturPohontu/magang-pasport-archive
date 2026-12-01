@@ -144,6 +144,21 @@
                     style="display: none;"
                 ></video> 
 
+                <!-- Tombol Flash pada area kamera -->
+                <button
+                    type="button"
+                    id="btnFlash"
+                    class="scan-flash-button"
+                    onclick="toggleFlash()"
+                    style="display: none;"
+                    disabled
+                    aria-label="Aktifkan atau matikan flash"
+                    title="Flash ON/OFF"
+                >
+                    <i class="bi bi-lightning"></i>
+                    <span>OFF</span>
+                </button>
+                
                 <!-- Canvas untuk mengambil foto -->
                 <canvas
                     id="canvas"
@@ -241,7 +256,7 @@
                  TOMBOL AKSI KAMERA DAN OCR
             ====================================== -->
             <div class="scan-camera-actions d-flex flex-wrap gap-2">
-
+                
                 <!-- Buka atau matikan kamera -->
                 <button
                     type="button"
@@ -252,7 +267,6 @@
                     <i class="bi bi-camera-video me-2"></i>
                     Buka Kamera
                 </button>
-
 
                 <!-- Memulai OCR -->
                 <button

@@ -2,9 +2,14 @@
 let videoStream = null;
 let capturedImages = []; // Hanya foto yang sudah dikonfirmasi
 
+// flash camera
+let flashSupported = false;
+let flashEnabled = false;
+
 // Foto yang baru diambil, belum dikonfirmasi
 let pendingPhoto = null;
 let pendingPhotoURL = null;
+
 
 
 // ========================================
@@ -19,6 +24,7 @@ async function startCamera(deviceId = null) {
     const placeholder = document.getElementById('cameraPlaceholder');
     const cameraSelect = document.getElementById('cameraSelect');
     const cameraDebug = document.getElementById('cameraDebug');
+    const btnFlash = document.getElementById('btnFlash');
 
     if (!deviceId) {
         deviceId = localStorage.getItem('kamera_utama');
@@ -49,6 +55,33 @@ async function startCamera(deviceId = null) {
 
         const track = videoStream.getVideoTracks()[0];
         const settings = track.getSettings();
+
+                    // ========================================
+            // DETEKSI DUKUNGAN FLASH / TORCH
+            // ========================================
+
+            flashEnabled = false;
+            flashSupported = false;
+
+            if (btnFlash) {
+                btnFlash.style.display = 'inline-block';
+                btnFlash.disabled = true;
+                btnFlash.innerHTML = '<i class="bi bi-lightning"></i><span>OFF</span>';
+            }
+
+            if (typeof track.getCapabilities === 'function') {
+                const capabilities = track.getCapabilities();
+
+                flashSupported = capabilities.torch === true;
+            }
+
+            if (btnFlash) {
+                btnFlash.disabled = !flashSupported;
+
+                if (!flashSupported) {
+                    btnFlash.innerHTML = '<i class="bi bi-lightning"></i><span>Unavailable</span>';
+                }
+            }
 
         console.log("Kamera aktif:", track.label);
         console.log("Device ID:", settings.deviceId);
@@ -141,6 +174,20 @@ function stopCamera() {
     video.srcObject = null;
     video.style.display = 'none';
 
+    // Reset status flash ketika kamera dimatikan
+    flashEnabled = false;
+    flashSupported = false;
+
+    const btnFlash = document.getElementById('btnFlash');
+
+    if (btnFlash) {
+        btnFlash.style.display = 'none';
+        btnFlash.disabled = true;
+        btnFlash.classList.remove('btn-success');
+        btnFlash.classList.add('btn-warning');
+        btnFlash.innerHTML = '<i class="bi bi-lightning"></i><span>OFF</span>';
+    }
+
     if (placeholder) {
         placeholder.style.display = 'flex';
     }
@@ -152,6 +199,51 @@ function stopCamera() {
     btnCapture.style.display = 'none';
 }
 
+// ========================================
+// MENGAKTIFKAN / MEMATIKAN FLASH
+// ========================================
+
+async function toggleFlash() {
+    if (!videoStream || !flashSupported) {
+        alert('Flash tidak didukung oleh kamera yang sedang digunakan.');
+        return;
+    }
+
+    const track = videoStream.getVideoTracks()[0];
+    const btnFlash = document.getElementById('btnFlash');
+
+    const nextState = !flashEnabled;
+
+    try {
+        await track.applyConstraints({
+            advanced: [{ torch: nextState }]
+        });
+
+        flashEnabled = nextState;
+
+        if (btnFlash) {
+            btnFlash.innerHTML = flashEnabled
+                ? '<i class="bi bi-lightning-fill"></i><span>ON</span>'
+                : '<i class="bi bi-lightning"></i><span>OFF</span>';
+
+            btnFlash.classList.toggle('btn-warning', !flashEnabled);
+            btnFlash.classList.toggle('btn-success', flashEnabled);
+        }
+
+    } catch (error) {
+        console.error('Gagal mengubah flash:', error);
+
+        flashEnabled = false;
+
+        if (btnFlash) {
+            btnFlash.innerHTML = '<i class="bi bi-lightning"></i><span>OFF</span>';
+            btnFlash.classList.remove('btn-success');
+            btnFlash.classList.add('btn-warning');
+        }
+
+        alert('Flash gagal diaktifkan. Kamera mungkin tidak mendukung fitur ini.');
+    }
+}
 
 // ========================================
 // 3. MENGAMBIL FOTO
