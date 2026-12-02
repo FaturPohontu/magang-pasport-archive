@@ -104,9 +104,12 @@ class HomeController extends BaseController
         ]);
     }
 
-    public function saveBatch()
+        public function saveBatch()
     {
-        // Pastikan pengguna sudah login.
+        // =========================================
+        // 1. CEK LOGIN
+        // =========================================
+
         $userId = session()->get('user_id');
 
         if (!$userId) {
@@ -116,17 +119,21 @@ class HomeController extends BaseController
             ]);
         }
 
-        // Ambil data JSON dari JavaScript.
-        $payload = $this->request->getJSON(true);
+        // =========================================
+        // 2. MENERIMA DATA DAN FOTO
+        // =========================================
 
-        if (!is_array($payload) || !isset($payload['rows']) || !is_array($payload['rows'])) {
+        $rawRows = $this->request->getPost('rows');
+        $rows = json_decode($rawRows, true);
+
+        $images = $this->request->getFileMultiple('passport_images');
+
+        if (!is_array($rows) || !is_array($images)) {
             return $this->response->setStatusCode(400)->setJSON([
                 'status'  => 'error',
-                'message' => 'Format data yang dikirim tidak valid.'
+                'message' => 'Format data atau foto tidak valid.'
             ]);
         }
-
-        $rows = $payload['rows'];
 
         if (count($rows) < 1 || count($rows) > 5) {
             return $this->response->setStatusCode(400)->setJSON([
@@ -135,13 +142,71 @@ class HomeController extends BaseController
             ]);
         }
 
+        // Pastikan jumlah foto sama dengan jumlah data
+        if (count($rows) !== count($images)) {
+            return $this->response->setStatusCode(422)->setJSON([
+                'status'  => 'error',
+                'message' => 'Jumlah data dan foto tidak sesuai.'
+            ]);
+        }
+
+        // =========================================
+        // 3. VALIDASI FOTO
+        // =========================================
+
+        foreach ($images as $index => $image) {
+
+            if (
+                !$image ||
+                !$image->isValid() ||
+                $image->hasMoved()
+            ) {
+                return $this->response->setStatusCode(422)->setJSON([
+                    'status'  => 'error',
+                    'message' => 'Foto pada baris ' . ($index + 1) .
+                        ' tidak valid.'
+                ]);
+            }
+
+            // Batas ukuran foto 5 MB per file
+            if ($image->getSize() > 5 * 1024 * 1024) {
+                return $this->response->setStatusCode(422)->setJSON([
+                    'status'  => 'error',
+                    'message' => 'Ukuran foto pada baris ' . ($index + 1) .
+                        ' melebihi 5 MB.'
+                ]);
+            }
+
+            // Validasi MIME berdasarkan isi file
+            $mime = $image->getMimeType();
+
+            $allowedMime = [
+                'image/jpeg',
+                'image/png',
+                'image/webp'
+            ];
+
+            if (!in_array($mime, $allowedMime, true)) {
+                return $this->response->setStatusCode(422)->setJSON([
+                    'status'  => 'error',
+                    'message' => 'Format foto pada baris ' . ($index + 1) .
+                        ' tidak diizinkan.'
+                ]);
+            }
+        }
+
+        // =========================================
+        // 4. PERSIAPAN MODEL DAN DATABASE
+        // =========================================
+
         $model = new ArsipPasporModel();
         $db = Database::connect();
 
         $preparedRows = [];
 
-        // Fungsi untuk mengubah tanggal menjadi format MySQL Y-m-d.
+        // Fungsi normalisasi tanggal
         $normalizeDate = static function ($value) {
+
             $value = trim((string) $value);
 
             if ($value === '') {
@@ -151,13 +216,19 @@ class HomeController extends BaseController
             $formats = ['!Y-m-d', '!d/m/Y', '!d-m-Y'];
 
             foreach ($formats as $format) {
+
                 $date = \DateTime::createFromFormat($format, $value);
                 $errors = \DateTime::getLastErrors();
 
                 if (
                     $date !== false &&
-                    ($errors === false ||
-                        ($errors['warning_count'] === 0 && $errors['error_count'] === 0))
+                    (
+                        $errors === false ||
+                        (
+                            $errors['warning_count'] === 0 &&
+                            $errors['error_count'] === 0
+                        )
+                    )
                 ) {
                     return $date->format('Y-m-d');
                 }
@@ -166,15 +237,17 @@ class HomeController extends BaseController
             return false;
         };
 
-        // Validasi seluruh data sebelum menyimpannya.
-        
-        // Validasi seluruh data sebelum menyimpannya.
+        // =========================================
+        // 5. VALIDASI DATA OCR
+        // =========================================
+
         foreach ($rows as $index => $row) {
 
             if (!is_array($row)) {
                 return $this->response->setStatusCode(422)->setJSON([
                     'status'  => 'error',
-                    'message' => 'Format data pada baris ' . ($index + 1) . ' tidak valid.'
+                    'message' => 'Format data pada baris ' . ($index + 1) .
+                        ' tidak valid.'
                 ]);
             }
 
@@ -182,7 +255,6 @@ class HomeController extends BaseController
             $nama = trim((string) ($row['nama_billing'] ?? ''));
             $jenis = trim((string) ($row['jenis_permohonan'] ?? ''));
 
-            // Kolom teks yang kosong diberi keterangan.
             if ($kode === '') {
                 $kode = 'TIDAK ADA DATA';
             }
@@ -191,10 +263,8 @@ class HomeController extends BaseController
                 $nama = 'TIDAK ADA DATA';
             }
 
-            // Tanggal lahir wajib tersedia dan valid.
             $tglLahir = $normalizeDate($row['tgl_lahir'] ?? '');
 
-            // Tanggal cetak boleh kosong.
             $rawTglCetak = trim((string) ($row['dicetak_tanggal'] ?? ''));
 
             $tglCetak = null;
@@ -203,7 +273,7 @@ class HomeController extends BaseController
                 $tglCetak = $normalizeDate($rawTglCetak);
             }
 
-            // Validasi data wajib.
+            // Validasi data wajib
             if (
                 $jenis === '' ||
                 $tglLahir === false ||
@@ -216,7 +286,7 @@ class HomeController extends BaseController
                 ]);
             }
 
-            // Validasi panjang karakter.
+            // Validasi panjang karakter
             if (
                 strlen($kode) > 100 ||
                 strlen($nama) > 150 ||
@@ -242,58 +312,129 @@ class HomeController extends BaseController
         }
 
         // =========================================
-        // TAHAP 1: SIMPAN SEMUA DATA KE MYSQL
+        // 6. MENYIAPKAN FOLDER FOTO PERMANEN
         // =========================================
 
-        $db->transBegin();
+        $uploadPath = WRITEPATH . 'uploads/arsip_foto/';
 
-        $savedRecords = [];
-
-        foreach ($preparedRows as $row) {
-            $insertId = $model->insert($row, true);
-
-            if (!$insertId) {
-                $db->transRollback();
-
-                log_message(
-                    'error',
-                    'Gagal menyimpan data arsip ke MySQL: ' .
-                    json_encode($model->errors())
-                );
-
+        if (!is_dir($uploadPath)) {
+            if (!mkdir($uploadPath, 0750, true)) {
                 return $this->response->setStatusCode(500)->setJSON([
                     'status'  => 'error',
-                    'message' => 'Gagal menyimpan data ke database. Tidak ada data batch yang disimpan.'
+                    'message' => 'Folder penyimpanan foto gagal dibuat.'
                 ]);
             }
-
-            $savedRecords[] = [
-                'id' => $insertId,
-                'data' => $row
-            ];
         }
 
-        if ($db->transStatus() === false) {
-            $db->transRollback();
-
+        if (!is_writable($uploadPath)) {
             return $this->response->setStatusCode(500)->setJSON([
                 'status'  => 'error',
-                'message' => 'Transaksi database gagal.'
+                'message' => 'Folder penyimpanan foto tidak dapat ditulis.'
             ]);
         }
 
-        $db->transCommit();
+        // =========================================
+        // 7. MENYIMPAN FOTO DAN DATA KE MYSQL
+        // =========================================
+
+        $savedPhotoNames = [];
+        $savedRecords = [];
+
+        $db->transBegin();
+
+        try {
+
+            // Simpan foto terlebih dahulu
+            foreach ($images as $index => $image) {
+
+                $newName = $image->getRandomName();
+
+                $image->move($uploadPath, $newName);
+
+                $savedPhotoNames[] = $newName;
+
+                // Hubungkan nama foto dengan baris data
+                $preparedRows[$index]['foto_resi'] = $newName;
+            }
+
+            // Simpan data arsip
+            foreach ($preparedRows as $row) {
+
+                $insertId = $model->insert($row, true);
+
+                if (!$insertId) {
+                    throw new \RuntimeException(
+                        'Gagal menyimpan data arsip ke database.'
+                    );
+                }
+
+                $savedRecords[] = [
+                    'id' => $insertId,
+                    'data' => $row
+                ];
+            }
+
+            if ($db->transStatus() === false) {
+                throw new \RuntimeException(
+                    'Transaksi database gagal.'
+                );
+            }
+
+            $db->transCommit();
+
+        } catch (\Throwable $e) {
+
+            $db->transRollback();
+
+            // Hapus foto yang terlanjur dipindahkan
+            foreach ($savedPhotoNames as $photoName) {
+
+                $photoPath = $uploadPath . $photoName;
+
+                if (is_file($photoPath)) {
+                    unlink($photoPath);
+                }
+            }
+
+            log_message(
+                'error',
+                'Gagal menyimpan batch arsip: ' . $e->getMessage()
+            );
+
+            return $this->response->setStatusCode(500)->setJSON([
+                'status'  => 'error',
+                'message' => 'Gagal menyimpan data dan foto ke database.'
+            ]);
+        }
 
         // =========================================
-        // TAHAP 2: SINKRONISASI KE GOOGLE SHEETS
+        // 8. SINKRONISASI GOOGLE SHEETS
         // =========================================
 
         $syncedCount = 0;
         $failedCount = 0;
 
-        $sheetService = new \App\Libraries\GoogleSheetService();
+        try {
+            $sheetService = new \App\Libraries\GoogleSheetService();
+        } catch (\Throwable $e) {
+
+            log_message(
+                'error',
+                'Gagal menginisialisasi Google Sheets: ' . $e->getMessage()
+            );
+
+            return $this->response->setJSON([
+                'status' => 'partial',
+                'mysql_saved' => count($savedRecords),
+                'sheets_synced' => 0,
+                'sheets_failed' => count($savedRecords),
+                'message' => count($savedRecords) .
+                    ' data dan foto berhasil disimpan ke MySQL, tetapi Google Sheets gagal diinisialisasi.'
+            ]);
+        }
 
         foreach ($savedRecords as $record) {
+
             $data = $record['data'];
 
             $rowArray = [
@@ -305,9 +446,11 @@ class HomeController extends BaseController
             ];
 
             try {
+
                 $isSaved = $sheetService->appendRow($rowArray);
 
                 if ($isSaved) {
+
                     $updated = $model->update($record['id'], [
                         'sheets_synced' => 1,
                         'sheets_synced_at' => date('Y-m-d H:i:s')
@@ -317,17 +460,14 @@ class HomeController extends BaseController
                         $syncedCount++;
                     } else {
                         $failedCount++;
-
-                        log_message(
-                            'error',
-                            'Data arsip ID ' . $record['id'] .
-                            ' Berhasil dikirim ke Sheets, tetapi status sinkronisasi gagal diperbarui.'
-                        );
                     }
+
                 } else {
                     $failedCount++;
                 }
+
             } catch (\Throwable $e) {
+
                 $failedCount++;
 
                 log_message(
@@ -339,15 +479,16 @@ class HomeController extends BaseController
         }
 
         // =========================================
-        // TAHAP 3: KIRIM HASIL KE JAVASCRIPT
+        // 9. HASIL PENYIMPANAN
         // =========================================
 
         if ($failedCount === 0) {
+
             return $this->response->setJSON([
                 'status' => 'success',
                 'mysql_saved' => count($savedRecords),
                 'sheets_synced' => $syncedCount,
-                'message' => 'Semua data berhasil disimpan ke MySQL dan Google Sheets.'
+                'message' => 'Semua data, foto, dan sinkronisasi Google Sheets berhasil.'
             ]);
         }
 
@@ -357,7 +498,7 @@ class HomeController extends BaseController
             'sheets_synced' => $syncedCount,
             'sheets_failed' => $failedCount,
             'message' => count($savedRecords) .
-                ' data berhasil disimpan ke MySQL. Namun, ' .
+                ' data dan foto berhasil disimpan ke MySQL. Namun, ' .
                 $failedCount .
                 ' data belum berhasil disinkronkan ke Google Sheets.'
         ]);

@@ -82,6 +82,7 @@
                             <th>Jenis Permohonan</th>
                             <th>Tanggal Cetak</th>
                             <th>Tanggal Input</th>
+                            <th>Foto Resi</th>
                             <th>Google Sheets</th>
                         </tr>
                     </thead>
@@ -144,6 +145,22 @@
                                     </td>
 
                                     <td>
+                                        <?php if (! empty($arsip['foto_resi'])): ?>
+                                            <button
+                                                type="button"
+                                                class="btn btn-sm btn-outline-primary"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#modalFoto<?= (int) $arsip['id'] ?>"
+                                            >
+                                                <i class="bi bi-image me-1"></i>
+                                                Lihat Foto
+                                            </button>
+                                        <?php else: ?>
+                                            <span class="text-secondary">Tidak tersedia</span>
+                                        <?php endif; ?>
+                                    </td>
+
+                                    <td>
                                         <?php if ((int) ($arsip['sheets_synced'] ?? 0) === 1): ?>
                                             <span class="badge bg-success">
                                                 <i class="bi bi-check-circle me-1"></i>
@@ -158,12 +175,13 @@
                                     </td>
 
                                 </tr>
+
                             <?php endforeach; ?>
 
                         <?php else: ?>
 
                             <tr>
-                                <td colspan="8" class="text-center py-5 text-secondary">
+                                <td colspan="9" class="text-center py-5 text-secondary">
                                     <i class="bi bi-folder2-open fs-2 d-block mb-2"></i>
 
                                     <?php if ($keyword !== ''): ?>
@@ -182,6 +200,62 @@
 
                 </table>
             </div>
+
+            <!-- MODAL PREVIEW FOTO RESI -->
+            <?php foreach ($dataArsip as $arsip): ?>
+                <?php if (! empty($arsip['foto_resi'])): ?>
+                    <div
+                        class="modal fade"
+                        id="modalFoto<?= (int) $arsip['id'] ?>"
+                        tabindex="-1"
+                        aria-hidden="true"
+                    >
+                        <div class="modal-dialog modal-dialog-centered modal-lg">
+                            <div class="modal-content">
+
+                                <div class="modal-header">
+                                    <h5 class="modal-title">
+                                        <i class="bi bi-image me-2"></i>
+                                        Foto Resi Paspor
+                                    </h5>
+
+                                    <button
+                                        type="button"
+                                        class="btn-close"
+                                        data-bs-dismiss="modal"
+                                        aria-label="Tutup"
+                                    ></button>
+                                </div>
+
+                                <div class="modal-body text-center">
+                                    <img
+                                        src="<?= base_url('arsip/foto/' . rawurlencode($arsip['foto_resi'])) ?>"
+                                        alt="Foto resi paspor"
+                                        class="img-fluid rounded"
+                                        style="width: auto;
+                                               height: auto;
+                                               max-width: 65vh;
+                                               max-height: 90vw;
+                                               object-fit: contain;
+                                               transform: rotate(-90deg);"
+                                    >
+                                </div>
+
+                                <div class="modal-footer">
+                                    <button
+                                        type="button"
+                                        class="btn btn-secondary"
+                                        data-bs-dismiss="modal"
+                                    >
+                                        Tutup
+                                    </button>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                <?php endif; ?>
+            <?php endforeach; ?>
 
             <!-- PAGINATION -->
             <?php if ($pager->getPageCount('arsip') > 1): ?>

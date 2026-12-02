@@ -603,6 +603,10 @@ function renderEditableTable(dataList) {
 // 11. MENYIMPAN DATA HASIL VERIFIKASI
 // ========================================
 
+// ========================================
+// 11. MENYIMPAN DATA HASIL VERIFIKASI + FOTO
+// ========================================
+
 function saveAllToSheetsFromTable() {
     const rows = document.querySelectorAll('#tableValidasi tbody tr');
     const updatedDataRows = [];
@@ -617,13 +621,54 @@ function saveAllToSheetsFromTable() {
         });
     });
 
+    // Pastikan jumlah data sesuai jumlah foto
+    if (updatedDataRows.length !== capturedImages.length) {
+        alert('Jumlah data dan foto tidak sesuai. Silakan ulangi proses scan.');
+        return;
+    }
+
+    if (updatedDataRows.length === 0) {
+        alert('Tidak ada data yang akan disimpan.');
+        return;
+    }
+
+    // ========================================
+    // KIRIM DATA DAN FOTO MENGGUNAKAN FORMDATA
+    // ========================================
+
+    const formData = new FormData();
+
+    // Data OCR dalam bentuk JSON
+    formData.append('rows', JSON.stringify(updatedDataRows));
+
+    // Foto resi sesuai urutan data
+    capturedImages.forEach((blob, index) => {
+        formData.append(
+            'passport_images[]',
+            blob,
+            `receipt_${index + 1}.jpg`
+        );
+    });
+
+    // ========================================
+    // PROSES PENGIRIMAN
+    // ========================================
+
+    const saveButton = document.querySelector(
+        '#tableValidasi button[onclick="saveAllToSheetsFromTable()"]'
+    );
+
+    if (saveButton) {
+        saveButton.disabled = true;
+        saveButton.innerHTML = '<i class="bi bi-hourglass-split me-2"></i>Menyimpan...';
+    }
+
     fetch('scan/save-batch', {
         method: 'POST',
         headers: {
-            'Content-Type': 'application/json',
             'X-Requested-With': 'XMLHttpRequest'
         },
-        body: JSON.stringify({ rows: updatedDataRows })
+        body: formData
     })
     .then(response => response.json())
     .then(res => {
@@ -635,6 +680,12 @@ function saveAllToSheetsFromTable() {
     })
     .catch(error => {
         console.error('Error save batch:', error);
-        alert('Terjadi kesalahan saat menyimpan data.');
+        alert('Terjadi kesalahan saat menyimpan data dan foto.');
+    })
+    .finally(() => {
+        if (saveButton) {
+            saveButton.disabled = false;
+            saveButton.innerHTML = 'Simpan Data';
+        }
     });
 }

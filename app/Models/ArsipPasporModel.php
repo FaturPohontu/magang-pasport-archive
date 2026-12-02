@@ -21,6 +21,7 @@ class ArsipPasporModel extends Model
         'tgl_lahir',
         'jenis_permohonan',
         'dicetak_tanggal',
+        'foto_resi',
         'created_by',
         'sheets_synced',
         'sheets_synced_at',
