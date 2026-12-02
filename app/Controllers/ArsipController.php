@@ -45,4 +45,59 @@ class ArsipController extends BaseController
             'keyword'   => $keyword,
         ]);
     }
+
+    public function foto($filename)
+    {
+    // Pastikan pengguna sudah login
+    if (! session()->get('isLoggedIn')) {
+        return redirect()->to('/login')
+            ->with('error', 'Silakan login terlebih dahulu.');
+    }
+
+    // Validasi nama file agar tidak bisa mengakses file sembarangan
+    if (
+        ! is_string($filename) ||
+        ! preg_match('/\A[a-zA-Z0-9_-]+\.(jpg|jpeg|png|webp)\z/i', $filename)
+    ) {
+        return $this->response->setStatusCode(404);
+    }
+
+    $model = new ArsipPasporModel();
+
+    // Pastikan nama file terdaftar pada data arsip
+    $arsip = $model
+        ->where('foto_resi', $filename)
+        ->first();
+
+    if (! $arsip) {
+        return $this->response->setStatusCode(404);
+    }
+
+    // Lokasi penyimpanan foto yang bersifat private
+    $filePath = WRITEPATH . 'uploads/arsip_foto/' . $filename;
+
+    if (! is_file($filePath) || ! is_readable($filePath)) {
+        return $this->response->setStatusCode(404);
+    }
+
+    // Pastikan file benar-benar berupa gambar yang diizinkan
+    $mimeType = mime_content_type($filePath);
+
+    $allowedMimeTypes = [
+        'image/jpeg',
+        'image/png',
+        'image/webp',
+    ];
+
+    if (! in_array($mimeType, $allowedMimeTypes, true)) {
+        return $this->response->setStatusCode(404);
+    }
+
+    // Tampilkan gambar melalui response aplikasi
+    return $this->response
+        ->setHeader('Content-Type', $mimeType)
+        ->setHeader('X-Content-Type-Options', 'nosniff')
+        ->setHeader('Cache-Control', 'private, no-store')
+        ->setBody(file_get_contents($filePath));
+    }
 }

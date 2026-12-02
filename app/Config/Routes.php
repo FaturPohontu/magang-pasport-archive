@@ -14,6 +14,7 @@ $routes->group('', ['filter' => 'auth'], static function ($routes) {
     // Fitur yang dapat diakses Admin dan Petugas
     $routes->get('dashboard', 'DashboardController::index');
     $routes->get('arsip', 'ArsipController::index');
+    $routes->get('arsip/foto/(:segment)', 'ArsipController::foto/$1');
 
     // Khusus Petugas
     $routes->group('', ['filter' => 'role:petugas'], static function ($routes) {

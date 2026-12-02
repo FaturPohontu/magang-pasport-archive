@@ -25,26 +25,6 @@
                     </p>
                 </div>
             </div>
-
-            <a href="#" class="scan-btn">
-                <svg
-                    class="scan-icon"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                    xmlns="http://www.w3.org/2000/svg"
-                    aria-hidden="true"
-                >
-                    <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        stroke-width="2"
-                        d="M12 4v16m8-8H4M4 4h4v4H4V4zm12 0h4v4h-4V4zM4 16h4v4H4v-4zm12 0h4v4h-4v-4z"
-                    />
-                </svg>
-                <span>SCAN</span>
-            </a>
-
         </div>
 
         <!-- WELCOME -->
