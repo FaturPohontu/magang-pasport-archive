@@ -5,6 +5,68 @@
 <?= $this->endSection() ?>
 
 <?= $this->section('content') ?>
+<!-- NOTIFIKASI -->
+<?php if (session()->getFlashdata('error')) : ?>
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <?= esc(session()->getFlashdata('error')) ?>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+<?php endif; ?>
+
+<!-- DOWNLOAD EXCEL -->
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <h5 class="mb-1">Download Data Arsip</h5>
+                <small class="text-muted">
+                    Unduh data arsip paspor dalam format Excel.
+                </small>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2">
+                <!-- Download data hari ini -->
+                <a href="<?= base_url('arsip/export?scope=today') ?>"
+                   class="btn btn-success">
+                    <i class="bi bi-calendar-day"></i>
+                    Data Hari Ini
+                </a>
+
+                <!-- Download seluruh data -->
+                <a href="<?= base_url('arsip/export?scope=all') ?>"
+                   class="btn btn-primary">
+                    <i class="bi bi-database-down"></i>
+                    Seluruh Data
+                </a>
+
+                <!-- Download berdasarkan tahun -->
+                <form action="<?= base_url('arsip/export') ?>"
+                      method="get"
+                      class="d-flex gap-2">
+
+                    <input type="hidden" name="scope" value="year">
+
+                    <select name="year"
+                            class="form-select"
+                            required>
+                        <option value="">Pilih Tahun</option>
+
+                        <?php foreach ($tahunTersedia as $tahun) : ?>
+                            <option value="<?= esc($tahun) ?>">
+                                <?= esc($tahun) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+
+                    <button type="submit" class="btn btn-dark">
+                        <i class="bi bi-download"></i>
+                        Download
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
 
 <div class="container-fluid px-0">
 
