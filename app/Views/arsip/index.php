@@ -4,6 +4,10 @@
 <link rel="stylesheet" href="<?= base_url('css/arsip.css') ?>">
 <?= $this->endSection() ?>
 
+<?= $this->section('scripts') ?>
+<script src="<?= base_url('js/scan.js') ?>"></script>
+<?= $this->endSection() ?>
+
 <?= $this->section('content') ?>
 <!-- NOTIFIKASI -->
 <?php if (session()->getFlashdata('error')) : ?>
@@ -63,6 +67,18 @@
                         Download
                     </button>
                 </form>
+                <!-- Tombol Cetak Data Arsip -->
+                <a href="<?= base_url('arsip/print?scope=all') ?>"
+                class="btn btn-outline-dark">
+                    <i class="bi bi-printer me-1"></i>
+                    Cetak Seluruh Data
+                </a>
+                <!-- cetak data hari ini -->
+                <a href="<?= base_url('arsip/print?scope=today') ?>"
+                class="btn btn-outline-primary">
+                    <i class="bi bi-calendar-day me-1"></i>
+                    Cetak Data Hari Ini
+                </a>
             </div>
         </div>
     </div>
@@ -93,8 +109,7 @@
         <div class="card-body p-3 p-md-4">
 
             <!-- PENCARIAN DAN FILTER TANGGAL -->
-            <form action="<?= base_url('arsip') ?>" method="get" class="row g-2 mb-4">
-
+            <form action="<?= base_url('arsip') ?>" method="get" class="row g-2 mb-4" data-print-url="<?= base_url('arsip/print') ?>">
                 <!-- Pencarian -->
                 <div class="col-12 col-lg-4">
                     <input
@@ -171,7 +186,16 @@
                         </a>
                     </div>
                 <?php endif; ?>
-
+                <!-- Tombol cetak hasil filter -->
+                <div class="col-12 col-lg-auto">
+                    <button
+                        type="button"
+                        class="btn btn-outline-dark w-100"
+                        onclick="cetakHasilFilter()">
+                        <i class="bi bi-printer me-1"></i>
+                        Cetak Hasil Filter
+                    </button>
+                </div>
             </form>
 
             <!-- TABEL ARSIP -->

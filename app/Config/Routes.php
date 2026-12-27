@@ -16,6 +16,8 @@ $routes->group('', ['filter' => 'auth'], static function ($routes) {
     $routes->get('arsip', 'ArsipController::index');
     $routes->get('arsip/foto/(:segment)', 'ArsipController::foto/$1');
     $routes->get('arsip/export', 'ArsipController::export');
+    $routes->get('arsip/print', 'ArsipController::print');
+    
     // Khusus Petugas
     $routes->group('', ['filter' => 'role:petugas'], static function ($routes) {
 

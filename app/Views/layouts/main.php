@@ -19,6 +19,9 @@
 
     <!-- CSS Khusus Halaman -->
     <?= $this->renderSection('styles') ?>
+
+    <!-- JS Khusus Halaman -->
+    <?= $this->renderSection('scripts') ?>
 </head>
 
 <body class="bg-light text-dark">
