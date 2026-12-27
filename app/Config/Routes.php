@@ -14,10 +14,15 @@ $routes->group('', ['filter' => 'auth'], static function ($routes) {
     // Fitur yang dapat diakses Admin dan Petugas
     $routes->get('dashboard', 'DashboardController::index');
     $routes->get('arsip', 'ArsipController::index');
+    // Profil Pengguna
+    $routes->get('profile', 'ProfileController::index');
+    $routes->post('profile/update', 'ProfileController::update');
+    $routes->post('profile/change-password', 'ProfileController::changePassword');
+    
     $routes->get('arsip/foto/(:segment)', 'ArsipController::foto/$1');
     $routes->get('arsip/export', 'ArsipController::export');
     $routes->get('arsip/print', 'ArsipController::print');
-    
+
     // Khusus Petugas
     $routes->group('', ['filter' => 'role:petugas'], static function ($routes) {
 

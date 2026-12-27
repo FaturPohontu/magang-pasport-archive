@@ -100,8 +100,14 @@
                     </a>
                 <?php endif; ?>
 
-                <hr class="border-light opacity-25">
+                <a href="<?= base_url('profile') ?>"
+                class="nav-link sidebar-link">
+                    <i class="bi bi-person-circle me-2"></i>
+                    Profil Pengguna
+                </a>
 
+                <hr class="border-light opacity-25">
+                
                 <a href="<?= base_url('logout') ?>"
                    class="nav-link sidebar-link"
                    onclick="return confirm('Yakin ingin keluar?')">
