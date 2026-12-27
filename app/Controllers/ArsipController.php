@@ -73,6 +73,21 @@ class ArsipController extends BaseController
                 ->with('error', 'Tanggal awal tidak boleh melebihi tanggal akhir.');
         }
 
+        // Ambil pilihan pengurutan
+        $sort = $this->request->getGet('sort');
+
+        $allowedSort = [
+            'terbaru',
+            'terlama',
+            'cetak_terbaru',
+            'cetak_terlama',
+        ];
+
+        // Validasi pilihan pengurutan
+        if (! is_string($sort) || ! in_array($sort, $allowedSort, true)) {
+            $sort = 'terbaru';
+        }
+
         // Pencarian berdasarkan kode permohonan atau nama billing
         if ($keyword !== '') {
             $model->groupStart()
@@ -90,10 +105,27 @@ class ArsipController extends BaseController
             $model->where('dicetak_tanggal <=', $tanggalAkhir);
         }
 
-        // Ambil data terbaru terlebih dahulu
-        $dataArsip = $model
-            ->orderBy('created_at', 'DESC')
-            ->paginate(10, 'arsip');
+        // Pengurutan data arsip
+        switch ($sort) {
+            case 'terlama':
+                $model->orderBy('created_at', 'ASC');
+                break;
+
+            case 'cetak_terbaru':
+                $model->orderBy('dicetak_tanggal', 'DESC');
+                break;
+
+            case 'cetak_terlama':
+                $model->orderBy('dicetak_tanggal', 'ASC');
+                break;
+
+            default:
+                $model->orderBy('created_at', 'DESC');
+                break;
+        }
+        // Tambahan pengurutan agar urutan data konsisten jika nilainya sama
+        $model->orderBy('id', 'DESC');
+        $dataArsip = $model->paginate(10, 'arsip');
 
         return view('arsip/index', [
             'dataArsip'     => $dataArsip,
@@ -102,6 +134,7 @@ class ArsipController extends BaseController
             'tahunTersedia' => $tahunTersedia,
             'tanggalAwal'   => $tanggalAwal,
             'tanggalAkhir'  => $tanggalAkhir,
+            'sort'          => $sort,
         ]);
     }
 
