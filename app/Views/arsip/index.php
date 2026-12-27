@@ -128,6 +128,27 @@
                     >
                 </div>
 
+                <!-- Pengurutan data -->
+                <div class="col-12 col-lg-2">
+                    <select name="sort" class="form-select">
+                        <option value="terbaru" <?= $sort === 'terbaru' ? 'selected' : '' ?>>
+                            Terbaru diinput
+                        </option>
+
+                        <option value="terlama" <?= $sort === 'terlama' ? 'selected' : '' ?>>
+                            Terlama diinput
+                        </option>
+
+                        <option value="cetak_terbaru" <?= $sort === 'cetak_terbaru' ? 'selected' : '' ?>>
+                            Cetak terbaru
+                        </option>
+
+                        <option value="cetak_terlama" <?= $sort === 'cetak_terlama' ? 'selected' : '' ?>>
+                            Cetak terlama
+                        </option>
+                    </select>
+                </div>
+
                 <!-- Tombol filter -->
                 <div class="col-6 col-lg-auto">
                     <button type="submit" class="btn btn-brand w-100">
@@ -137,7 +158,12 @@
                 </div>
 
                 <!-- Tombol reset -->
-                <?php if ($keyword !== '' || $tanggalAwal !== '' || $tanggalAkhir !== ''): ?>
+                <?php if (
+                    $keyword !== '' ||
+                    $tanggalAwal !== '' ||
+                    $tanggalAkhir !== '' ||
+                    $sort !== 'terbaru'
+                ): ?>
                     <div class="col-6 col-lg-auto">
                         <a href="<?= base_url('arsip') ?>" class="btn btn-reset w-100">
                             <i class="bi bi-arrow-counterclockwise me-1"></i>
@@ -258,11 +284,10 @@
                             <?php endforeach; ?>
 
                         <?php else: ?>
-
                             <tr>
                                 <td colspan="9" class="text-center py-5 text-secondary">
                                     <i class="bi bi-folder2-open fs-2 d-block mb-2"></i>
-                                    <?php if ($keyword !== '' || $tanggalAwal !== '' || $tanggalAkhir !== ''): ?>
+                                    <?php if ($keyword !== '' || $tanggalAwal !== '' || $tanggalAkhir !== '' || $sort  !== 'terbaru'): ?>
                                         Data arsip tidak ditemukan dengan kriteria pencarian atau rentang tanggal tersebut.
                                     <?php else: ?>
                                         Belum ada data arsip paspor.
