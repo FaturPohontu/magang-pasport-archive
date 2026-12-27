@@ -115,8 +115,54 @@
                     </span>
                 </div>
         </div>
-    </div>
+        <!-- CARD 4: PASPOR BARU -->
+        <div class="stat-card card-gold">
+            <div class="stat-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="1.8">
+                    <path d="M12 3v18M3 12h18"/>
+                    <circle cx="12" cy="12" r="9"/>
+                </svg>
+            </div>
 
+            <div class="stat-content">
+                <p class="stat-txt">Paspor Baru</p>
+
+                <div class="stat-val">
+                    <?= number_format($pasporBaru, 0, ',', '.') ?>
+                </div>
+
+                <span class="stat-note">
+                    Total permohonan paspor baru
+                </span>
+            </div>
+        </div>
+
+        <!-- CARD 5: PENGGANTIAN PASPOR -->
+        <div class="stat-card card-teal">
+            <div class="stat-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="1.8">
+                    <path d="M20 7v5h-5"/>
+                    <path d="M4 17v-5h5"/>
+                    <path d="M5.5 9a7 7 0 0 1 12-2L20 12"/>
+                    <path d="M18.5 15a7 7 0 0 1-12 2L4 12"/>
+                </svg>
+            </div>
+
+            <div class="stat-content">
+                <p class="stat-txt">Penggantian Paspor</p>
+
+                <div class="stat-val">
+                    <?= number_format($penggantianPaspor, 0, ',', '.') ?>
+                </div>
+
+                <span class="stat-note">
+                    Total permohonan penggantian paspor
+                </span>
+            </div>
+        </div>
+    </div>
 </div>
 
 <?= $this->endSection() ?>

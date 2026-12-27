@@ -47,11 +47,23 @@ class DashboardController extends BaseController
             ->where('created_at <', $startNextYear->format('Y-m-d H:i:s'))
             ->countAllResults();
 
+        // 4. Jumlah Paspor Baru
+        $pasporBaru = $db->table('arsip_paspor')
+            ->where('jenis_permohonan', 'BARU')
+            ->countAllResults();
+
+        // 5. Jumlah Penggantian Paspor
+        $penggantianPaspor = $db->table('arsip_paspor')
+            ->where('jenis_permohonan', 'PENGGANTIAN')
+            ->countAllResults();
+
         return view('dashboard/index', [
             'scanHariIni'  => $scanHariIni,
             'totalArsip'   => $totalArsip,
             'scanTahunIni' => $scanTahunIni,
             'tahunIni'     => $now->format('Y'),
+            'pasporBaru'   => $pasporBaru,
+            'penggantianPaspor' => $penggantianPaspor,
         ]);
     }
 }
