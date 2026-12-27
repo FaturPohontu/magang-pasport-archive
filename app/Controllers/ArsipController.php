@@ -137,6 +137,153 @@ class ArsipController extends BaseController
             'sort'          => $sort,
         ]);
     }
+    
+    // fungsi print
+    public function print()
+    {
+        if (! session()->get('isLoggedIn')) {
+            return redirect()->to('/login')
+                ->with('error', 'Silakan login terlebih dahulu.');
+        }
+
+        $model = new ArsipPasporModel();
+        $builder = $model->builder();
+
+        // Pilihan jenis data yang akan dicetak
+        $scope = $this->request->getGet('scope');
+
+        if (! is_string($scope) || ! in_array($scope, ['all', 'today', 'filtered'], true)) {
+            return redirect()->to('/arsip')
+                ->with('error', 'Pilihan data cetak tidak valid.');
+        }
+
+        // Kolom yang ditampilkan pada laporan
+        $builder->select([
+            'kode_permohonan',
+            'nama_billing',
+            'tgl_lahir',
+            'jenis_permohonan',
+            'dicetak_tanggal',
+            'created_at',
+        ]);
+
+        // Data yang diinput hari ini
+        if ($scope === 'today') {
+            $today = date('Y-m-d');
+
+            $builder->where('created_at >=', $today . ' 00:00:00');
+            $builder->where('created_at <', date('Y-m-d', strtotime($today . ' +1 day')));
+        }
+
+        // Data berdasarkan pencarian dan filter halaman arsip
+        if ($scope === 'filtered') {
+            $keyword = $this->request->getGet('q');
+            $tanggalAwal = $this->request->getGet('tanggal_awal');
+            $tanggalAkhir = $this->request->getGet('tanggal_akhir');
+            $sort = $this->request->getGet('sort');
+
+            $keyword = is_string($keyword) ? trim($keyword) : '';
+            $tanggalAwal = is_string($tanggalAwal) ? trim($tanggalAwal) : '';
+            $tanggalAkhir = is_string($tanggalAkhir) ? trim($tanggalAkhir) : '';
+
+            // Validasi format tanggal
+            $validTanggal = static function ($tanggal) {
+                if ($tanggal === '') {
+                    return true;
+                }
+
+                $date = \DateTime::createFromFormat('!Y-m-d', $tanggal);
+
+                return $date && $date->format('Y-m-d') === $tanggal;
+            };
+
+            if (! $validTanggal($tanggalAwal) || ! $validTanggal($tanggalAkhir)) {
+                return redirect()->to('/arsip')
+                    ->with('error', 'Format tanggal tidak valid.');
+            }
+
+            if (
+                $tanggalAwal !== '' &&
+                $tanggalAkhir !== '' &&
+                $tanggalAwal > $tanggalAkhir
+            ) {
+                return redirect()->to('/arsip')
+                    ->with('error', 'Tanggal awal tidak boleh melebihi tanggal akhir.');
+            }
+
+            // Pencarian kode permohonan dan nama billing
+            if ($keyword !== '') {
+                $builder->groupStart()
+                    ->like('kode_permohonan', $keyword)
+                    ->orLike('nama_billing', $keyword)
+                    ->groupEnd();
+            }
+
+            // Filter tanggal cetak
+            if ($tanggalAwal !== '') {
+                $builder->where('dicetak_tanggal >=', $tanggalAwal);
+            }
+
+            if ($tanggalAkhir !== '') {
+                $builder->where('dicetak_tanggal <=', $tanggalAkhir);
+            }
+
+            // Pengurutan
+            $allowedSort = [
+                'terbaru',
+                'terlama',
+                'cetak_terbaru',
+                'cetak_terlama',
+            ];
+
+            if (! is_string($sort) || ! in_array($sort, $allowedSort, true)) {
+                $sort = 'terbaru';
+            }
+
+            switch ($sort) {
+                case 'terlama':
+                    $builder->orderBy('created_at', 'ASC');
+                    break;
+
+                case 'cetak_terbaru':
+                    $builder->orderBy('dicetak_tanggal', 'DESC');
+                    break;
+
+                case 'cetak_terlama':
+                    $builder->orderBy('dicetak_tanggal', 'ASC');
+                    break;
+
+                default:
+                    $builder->orderBy('created_at', 'DESC');
+                    break;
+            }
+        } else {
+            // Pengurutan untuk seluruh data dan data hari ini
+            $builder->orderBy('created_at', 'DESC');
+        }
+
+        $builder->orderBy('id', 'DESC');
+
+        $dataArsip = $builder->get()->getResultArray();
+
+        if (empty($dataArsip)) {
+            return redirect()->to('/arsip')
+                ->with('error', 'Tidak ada data arsip untuk dicetak.');
+        }
+
+        // Judul laporan
+        $judul = [
+            'all'      => 'Seluruh Data Arsip Paspor',
+            'today'    => 'Data Arsip Paspor Hari Ini',
+            'filtered' => 'Data Arsip Paspor Hasil Filter',
+        ];
+
+        return view('arsip/print', [
+            'dataArsip' => $dataArsip,
+            'judul'     => $judul[$scope],
+            'tanggal'   => date('d-m-Y H:i'),
+        ]);
+    }
 
     public function export()
     {

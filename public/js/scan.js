@@ -1,4 +1,3 @@
-
 let videoStream = null;
 let capturedImages = []; // Hanya foto yang sudah dikonfirmasi
 
@@ -688,4 +687,25 @@ function saveAllToSheetsFromTable() {
             saveButton.innerHTML = 'Simpan Data';
         }
     });
+}
+
+// ========================================
+// CETAK HASIL FILTER ARSIP
+// ========================================
+
+function cetakHasilFilter() {
+    const form = document.querySelector('#formFilterArsip');
+
+    if (!form) {
+        alert('Form filter arsip tidak ditemukan.');
+        return;
+    }
+
+    const params = new URLSearchParams(new FormData(form));
+
+    params.set('scope', 'filtered');
+
+    const printUrl = form.dataset.printUrl;
+
+    window.location.href = printUrl + '?' + params.toString();
 }
