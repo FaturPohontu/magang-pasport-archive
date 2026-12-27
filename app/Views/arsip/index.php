@@ -92,37 +92,54 @@
     <div class="card arsip-card border-0">
         <div class="card-body p-3 p-md-4">
 
-            <!-- PENCARIAN -->
-            <form action="<?= base_url('arsip') ?>" method="get"
-                  class="row g-2 mb-4">
+            <!-- PENCARIAN DAN FILTER TANGGAL -->
+            <form action="<?= base_url('arsip') ?>" method="get" class="row g-2 mb-4">
 
-                <div class="col-12 col-md">
-                    <div class="input-group">
-                        <span class="input-group-text bg-white">
-                            <i class="bi bi-search"></i>
-                        </span>
-
-                        <input
-                            type="text"
-                            name="q"
-                            class="form-control arsip-search"
-                            placeholder="Cari kode permohonan atau nama billing..."
-                            value="<?= esc($keyword) ?>"
-                        >
-                    </div>
+                <!-- Pencarian -->
+                <div class="col-12 col-lg-4">
+                    <input
+                        type="text"
+                        name="q"
+                        class="form-control arsip-search"
+                        placeholder="Cari kode permohonan atau nama billing..."
+                        value="<?= esc($keyword) ?>"
+                    >
                 </div>
 
-                <div class="col-6 col-md-auto">
+                <!-- Tanggal awal -->
+                <div class="col-6 col-lg-2">
+                    <input
+                        type="date"
+                        name="tanggal_awal"
+                        class="form-control"
+                        value="<?= esc($tanggalAwal) ?>"
+                        title="Tanggal awal"
+                    >
+                </div>
+
+                <!-- Tanggal akhir -->
+                <div class="col-6 col-lg-2">
+                    <input
+                        type="date"
+                        name="tanggal_akhir"
+                        class="form-control"
+                        value="<?= esc($tanggalAkhir) ?>"
+                        title="Tanggal akhir"
+                    >
+                </div>
+
+                <!-- Tombol filter -->
+                <div class="col-6 col-lg-auto">
                     <button type="submit" class="btn btn-brand w-100">
-                        <i class="bi bi-search me-1"></i>
-                        Cari
+                        <i class="bi bi-funnel me-1"></i>
+                        Filter
                     </button>
                 </div>
 
-                <?php if ($keyword !== ''): ?>
-                    <div class="col-6 col-md-auto">
-                        <a href="<?= base_url('arsip') ?>"
-                           class="btn btn-reset w-100">
+                <!-- Tombol reset -->
+                <?php if ($keyword !== '' || $tanggalAwal !== '' || $tanggalAkhir !== ''): ?>
+                    <div class="col-6 col-lg-auto">
+                        <a href="<?= base_url('arsip') ?>" class="btn btn-reset w-100">
                             <i class="bi bi-arrow-counterclockwise me-1"></i>
                             Reset
                         </a>
@@ -245,11 +262,8 @@
                             <tr>
                                 <td colspan="9" class="text-center py-5 text-secondary">
                                     <i class="bi bi-folder2-open fs-2 d-block mb-2"></i>
-
-                                    <?php if ($keyword !== ''): ?>
-                                        Data dengan kata kunci
-                                        "<strong><?= esc($keyword) ?></strong>"
-                                        tidak ditemukan.
+                                    <?php if ($keyword !== '' || $tanggalAwal !== '' || $tanggalAkhir !== ''): ?>
+                                        Data arsip tidak ditemukan dengan kriteria pencarian atau rentang tanggal tersebut.
                                     <?php else: ?>
                                         Belum ada data arsip paspor.
                                     <?php endif; ?>

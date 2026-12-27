@@ -39,12 +39,55 @@ class ArsipController extends BaseController
 
         $keyword = trim($keyword);
 
+        // Ambil filter tanggal
+        $tanggalAwal = $this->request->getGet('tanggal_awal');
+        $tanggalAkhir = $this->request->getGet('tanggal_akhir');
+
+        // Pastikan nilai tanggal berupa string
+        $tanggalAwal = is_string($tanggalAwal) ? trim($tanggalAwal) : '';
+        $tanggalAkhir = is_string($tanggalAkhir) ? trim($tanggalAkhir) : '';
+
+        // Validasi format tanggal
+        $validTanggal = static function ($tanggal) {
+            if ($tanggal === '') {
+                return true;
+            }
+
+            $date = \DateTime::createFromFormat('!Y-m-d', $tanggal);
+
+            return $date && $date->format('Y-m-d') === $tanggal;
+        };
+
+        if (! $validTanggal($tanggalAwal) || ! $validTanggal($tanggalAkhir)) {
+            return redirect()->to('/arsip')
+                ->with('error', 'Format tanggal tidak valid.');
+        }
+
+        // Pastikan tanggal awal tidak melewati tanggal akhir
+        if (
+            $tanggalAwal !== '' &&
+            $tanggalAkhir !== '' &&
+            $tanggalAwal > $tanggalAkhir
+        ) {
+            return redirect()->to('/arsip')
+                ->with('error', 'Tanggal awal tidak boleh melebihi tanggal akhir.');
+        }
+
         // Pencarian berdasarkan kode permohonan atau nama billing
         if ($keyword !== '') {
             $model->groupStart()
                 ->like('kode_permohonan', $keyword)
                 ->orLike('nama_billing', $keyword)
                 ->groupEnd();
+        }
+
+        // Filter berdasarkan tanggal cetak paspor
+        if ($tanggalAwal !== '') {
+            $model->where('dicetak_tanggal >=', $tanggalAwal);
+        }
+
+        if ($tanggalAkhir !== '') {
+            $model->where('dicetak_tanggal <=', $tanggalAkhir);
         }
 
         // Ambil data terbaru terlebih dahulu
@@ -57,6 +100,8 @@ class ArsipController extends BaseController
             'pager'         => $model->pager,
             'keyword'       => $keyword,
             'tahunTersedia' => $tahunTersedia,
+            'tanggalAwal'   => $tanggalAwal,
+            'tanggalAkhir'  => $tanggalAkhir,
         ]);
     }
 
