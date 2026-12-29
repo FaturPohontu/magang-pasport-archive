@@ -38,3 +38,22 @@
         padding: 18px 14px;
     }
 }
+
+    .app-notification {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 14px 16px;
+        border-radius: 10px;
+        margin-bottom: 18px;
+    }
+
+    .app-notification .btn-close {
+        margin-left: auto;
+    }
+
+    .app-notification i {
+        font-size: 1.1rem;
+        flex-shrink: 0;
+    }
+
