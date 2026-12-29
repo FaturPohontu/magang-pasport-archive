@@ -107,7 +107,7 @@
                 </a>
 
                 <hr class="border-light opacity-25">
-                
+
                 <a href="<?= base_url('logout') ?>"
                    class="nav-link sidebar-link"
                    onclick="return confirm('Yakin ingin keluar?')">
@@ -161,25 +161,66 @@
 
         <!-- PAGE CONTENT -->
         <div class="container-fluid page-content">
+         
+            <?php
+            $successMessage = session()->getFlashdata('success');
+            $errorMessage   = session()->getFlashdata('error');
+            $warningMessage = session()->getFlashdata('warning');
+            $infoMessage    = session()->getFlashdata('info');
+            ?>
 
-            <?php if (session()->getFlashdata('success')): ?>
-                <div class="alert alert-success alert-dismissible fade show">
-                    <?= esc(session()->getFlashdata('success')) ?>
+            <?php if ($successMessage): ?>
+                <div class="alert alert-success alert-dismissible fade show app-notification auto-dismiss"
+                    role="alert">
+                    <i class="bi bi-check-circle-fill me-2"></i>
+                    <span><?= esc($successMessage) ?></span>
 
                     <button type="button"
                             class="btn-close"
-                            data-bs-dismiss="alert">
+                            data-bs-dismiss="alert"
+                            aria-label="Tutup">
                     </button>
                 </div>
             <?php endif; ?>
 
-            <?php if (session()->getFlashdata('error')): ?>
-                <div class="alert alert-danger alert-dismissible fade show">
-                    <?= esc(session()->getFlashdata('error')) ?>
+            <?php if ($errorMessage): ?>
+                <div class="alert alert-danger alert-dismissible fade show app-notification"
+                    role="alert">
+                    <i class="bi bi-x-circle-fill me-2"></i>
+                    <span><?= esc($errorMessage) ?></span>
 
                     <button type="button"
                             class="btn-close"
-                            data-bs-dismiss="alert">
+                            data-bs-dismiss="alert"
+                            aria-label="Tutup">
+                    </button>
+                </div>
+            <?php endif; ?>
+
+            <?php if ($warningMessage): ?>
+                <div class="alert alert-warning alert-dismissible fade show app-notification"
+                    role="alert">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                    <span><?= esc($warningMessage) ?></span>
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="alert"
+                            aria-label="Tutup">
+                    </button>
+                </div>
+            <?php endif; ?>
+
+            <?php if ($infoMessage): ?>
+                <div class="alert alert-info alert-dismissible fade show app-notification auto-dismiss"
+                    role="alert">
+                    <i class="bi bi-info-circle-fill me-2"></i>
+                    <span><?= esc($infoMessage) ?></span>
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="alert"
+                            aria-label="Tutup">
                     </button>
                 </div>
             <?php endif; ?>
@@ -192,6 +233,20 @@
 
     <!-- BOOTSTRAP JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            document.querySelectorAll('.app-notification.auto-dismiss')
+                .forEach(function (notification) {
+
+                    setTimeout(function () {
+                        const alert = bootstrap.Alert.getOrCreateInstance(notification);
+                        alert.close();
+                    }, 3000);
+
+                });
+        });
+    </script>
 
 </body>
 </html>
